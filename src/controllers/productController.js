@@ -5,6 +5,7 @@ import {
     updateProduct,
     getMyProducts,
     deleteProduct,
+    totolCount,
 } from "../services/productService.js";
 
 const create = async (req, res) => {
@@ -27,7 +28,9 @@ const create = async (req, res) => {
 
 const getAll = async (req, res) => {
     try {
-        const products = await getAllProducts();
+        const query = req.query;
+
+        const products = await getAllProducts(query);
 
         res.status(200).json({
             message: "Products fetched successfully",
@@ -42,7 +45,6 @@ const getAll = async (req, res) => {
 
 const getMy = async (req, res) => {
     try {
-        console.log("user id is:..",req.user.id)
         const products = await getMyProducts(req.user.id);
 
         res.status(200).json({
@@ -107,6 +109,12 @@ const remove = async (req, res) => {
     }
 };
 
+const getTotalCount = async (req, res) => {
+    const count = await totolCount ();
+    res.json(count);
+
+}
+
 export {
     create,
     getAll,
@@ -114,4 +122,5 @@ export {
     getById,
     update,
     remove,
+    getTotalCount
 };

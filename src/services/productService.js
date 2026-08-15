@@ -39,12 +39,26 @@ const getMyProducts = async (userId) => {
     return products;
 };
 
-const getAllProducts = async () => {
-    return await Product.find()
+const getAllProducts = async (query) => {
+    const sort = query.sort ? JSON.parse(query.sort) : {};
+    const limit = query.limit ?? 10;
+    const skip = query.skip ?? 0;
+    const filters = {};
+        const {category,brand,name,min,max,createdBy}=query;
+ 
+    if (category) filters.category = category;
+    if (brand) filters.brand = brand;
+    if (name) filters.name = { $regex: name, $options: "i" };
+    if (min) filters.price = { $gte: min };
+    if (max) filters.price = {...filters.price, $lte: max };
+    if (createdBy) filters.createdBy = createdBy;
+
+
+    return await Product.find(filters)
         .populate("brand", "name")
         .populate("category", "name")
         .populate("createdBy", "name email")
-        .sort({ createdAt: -1 });
+        .sort(sort).limit(limit).skip(skip)
 };
 
 const getProductById = async (productId) => {
@@ -128,6 +142,10 @@ const deleteProduct = async (productId, userId) => {
     return true;
 };
 
+const totolCount=async()=>{
+    return Product.countDocuments();
+}
+
 export {
     createProduct,
     getAllProducts,
@@ -135,4 +153,5 @@ export {
     getMyProducts,
     updateProduct,
     deleteProduct,
+    totolCount
 };

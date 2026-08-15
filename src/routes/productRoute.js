@@ -7,6 +7,7 @@ import {
     getMy,
     update,
     remove,
+    getTotalCount,
 } from "../controllers/productController.js";
 
 import authMiddleware from "../middlewares/authMiddleware.js";
@@ -25,6 +26,7 @@ router.get(
     getMy
 );
 
+router.get("/count",getTotalCount);
 router.get("/:id", getById);
 
 
