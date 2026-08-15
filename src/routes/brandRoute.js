@@ -11,6 +11,8 @@ import {
 import authMiddleware from "../middlewares/authMiddleware.js";
 import roleMiddleware from "../middlewares/roleMiddleware.js";
 import { ADMIN_ROLE } from "../constants/roles.js";
+import validate from "../middlewares/validateMiddleware.js";
+import brandSchema from "../validators/brandValidator.js";
 
 const router = express.Router();
 
@@ -21,6 +23,7 @@ router.get("/:id", getById);
 router.post(
     "/",
     authMiddleware,
+    validate(brandSchema),
     roleMiddleware(ADMIN_ROLE),
     create
 );
@@ -28,6 +31,7 @@ router.post(
 router.patch(
     "/:id",
     authMiddleware,
+    validate(brandSchema),
     roleMiddleware(ADMIN_ROLE),
     update
 );

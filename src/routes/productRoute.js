@@ -4,6 +4,7 @@ import {
     create,
     getAll,
     getById,
+    getMy,
     update,
     remove,
 } from "../controllers/productController.js";
@@ -11,23 +12,35 @@ import {
 import authMiddleware from "../middlewares/authMiddleware.js";
 import roleMiddleware from "../middlewares/roleMiddleware.js";
 import { ADMIN_ROLE, SELLER_ROLE } from "../constants/roles.js";
+import validate from "../middlewares/validateMiddleware.js";
+import { productSchema } from "../validators/productValidator.js";
 
 const router = express.Router();
 
 router.get("/", getAll);
 
+router.get(
+    "/my-products",
+    authMiddleware,
+    getMy
+);
+
 router.get("/:id", getById);
+
+
 
 router.post(
     "/",
     authMiddleware,
     roleMiddleware(SELLER_ROLE, ADMIN_ROLE),
+    validate(productSchema),
     create
 );
 
 router.patch(
     "/:id",
     authMiddleware,
+    validate(productSchema),
     roleMiddleware(SELLER_ROLE, ADMIN_ROLE),
     update
 );

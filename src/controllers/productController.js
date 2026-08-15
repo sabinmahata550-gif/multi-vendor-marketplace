@@ -3,6 +3,7 @@ import {
     getAllProducts,
     getProductById,
     updateProduct,
+    getMyProducts,
     deleteProduct,
 } from "../services/productService.js";
 
@@ -35,6 +36,22 @@ const getAll = async (req, res) => {
     } catch (error) {
         res.status(error.status || 500).json({
             message: error.message || "Failed to fetch products",
+        });
+    }
+};
+
+const getMy = async (req, res) => {
+    try {
+        console.log("user id is:..",req.user.id)
+        const products = await getMyProducts(req.user.id);
+
+        res.status(200).json({
+            message: "Your products fetched successfully",
+            products
+        });
+    } catch (error) {
+        res.status(error.status || 500).json({
+            message: error.message || "Failed to fetch your products"
         });
     }
 };
@@ -93,6 +110,7 @@ const remove = async (req, res) => {
 export {
     create,
     getAll,
+    getMy,
     getById,
     update,
     remove,

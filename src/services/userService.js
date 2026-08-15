@@ -12,6 +12,19 @@ const getUserById = async (userId) => {
 
     return user;
 };
+ const getUserId = async (userId) => {
+    const user = await User.findById(userId)
+        .select("-password");
+
+    if (!user) {
+        throw {
+            status: 404,
+            message: "User not found"
+        };
+    }
+
+    return user;
+};
 
 const updateUserProfile = async (userId, data) => {
     const { name, phone, profileImage, address } = data;
@@ -54,6 +67,7 @@ const deactivateAccount = async (userId) => {
 
 export {
     getUserById,
+    getUserId,
     updateUserProfile,
     deactivateAccount,
 };

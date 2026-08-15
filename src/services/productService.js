@@ -29,6 +29,16 @@ const createProduct = async (data, userId) => {
     return product;
 };
 
+const getMyProducts = async (userId) => {
+    const products = await Product.find({
+        createdBy: userId
+    })
+        .populate("brand", "name")
+        .populate("category", "name");
+
+    return products;
+};
+
 const getAllProducts = async () => {
     return await Product.find()
         .populate("brand", "name")
@@ -122,6 +132,7 @@ export {
     createProduct,
     getAllProducts,
     getProductById,
+    getMyProducts,
     updateProduct,
     deleteProduct,
 };

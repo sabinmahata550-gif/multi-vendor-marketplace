@@ -7,8 +7,7 @@ const registerUser = async (data) => {
         email,
         password,
         phone,
-        address,
-        role
+        address
     } = data;
 
     const user = await User.findOne({
@@ -32,17 +31,18 @@ const registerUser = async (data) => {
         email,
         password: hashedPassword,
         phone,
-        address,
-        role
+        address
     });
 
-  return {
-        id: newUser,
+    return {
+        id: newUser._id.toString(),
         email: newUser.email,
         role: newUser.role,
         address: newUser.address,
         phone: newUser.phone
-    };};
+    };
+};
+
 
 const loginUser = async (data) => {
     const { email, phone, password } = data;
@@ -81,6 +81,7 @@ const loginUser = async (data) => {
         phone: user.phone
     };
 };
+
 
 export default {
     registerUser,

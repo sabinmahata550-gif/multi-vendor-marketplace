@@ -2,6 +2,7 @@ import {
     getUserById,
     updateUserProfile,
     deactivateAccount,
+    getUserId,
 } from "../services/userService.js";
 
 const getProfile = async (req, res) => {
@@ -15,6 +16,21 @@ const getProfile = async (req, res) => {
     } catch (error) {
         res.status(error.status || 500).json({
             message: error.message || "Failed to fetch profile",
+        });
+    }
+};
+
+ const getByUserId = async (req, res) => {
+    try {
+        const user = await getUserId(req.params.id);
+
+        res.status(200).json({
+            message: "User fetched successfully",
+            user,
+        });
+    } catch (error) {
+        res.status(error.status || 500).json({
+            message: error.message || "Failed to fetch user",
         });
     }
 };
@@ -54,6 +70,7 @@ const deactivateUserAccount = async (req, res) => {
 
 export {
     getProfile,
-    updateProfile,
+    getByUserId,
+     updateProfile,
     deactivateUserAccount,
 };
