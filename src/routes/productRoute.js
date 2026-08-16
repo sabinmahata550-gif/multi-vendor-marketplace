@@ -9,7 +9,6 @@ import {
     remove,
     getTotalCount,
 } from "../controllers/productController.js";
-
 import authMiddleware from "../middlewares/authMiddleware.js";
 import roleMiddleware from "../middlewares/roleMiddleware.js";
 import { ADMIN_ROLE, SELLER_ROLE } from "../constants/roles.js";
@@ -26,7 +25,7 @@ router.get(
     getMy
 );
 
-router.get("/count",getTotalCount);
+router.get("/count", getTotalCount);
 router.get("/:id", getById);
 
 

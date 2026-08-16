@@ -1,6 +1,6 @@
 import Product from "../models/Product.js";
 
-const createProduct = async (data, userId) => {
+const createProduct = async (data, userId, imgUrl) => {
     const {
         name,
         brand,
@@ -8,22 +8,16 @@ const createProduct = async (data, userId) => {
         description,
         price,
         discount,
-        images,
+        imageUrls,
         stock,
         specifications,
     } = data;
 
     const product = await Product.create({
-        name,
-        brand,
-        category,
+        ...data,
         createdBy: userId,
-        description,
-        price,
-        discount,
-        images,
-        stock,
-        specifications,
+        imageUrls: imgUrl,
+
     });
 
     return product;
@@ -44,13 +38,13 @@ const getAllProducts = async (query) => {
     const limit = query.limit ?? 10;
     const skip = query.skip ?? 0;
     const filters = {};
-        const {category,brand,name,min,max,createdBy}=query;
- 
+    const { category, brand, name, min, max, createdBy } = query;
+
     if (category) filters.category = category;
     if (brand) filters.brand = brand;
     if (name) filters.name = { $regex: name, $options: "i" };
     if (min) filters.price = { $gte: min };
-    if (max) filters.price = {...filters.price, $lte: max };
+    if (max) filters.price = { ...filters.price, $lte: max };
     if (createdBy) filters.createdBy = createdBy;
 
 
@@ -142,7 +136,7 @@ const deleteProduct = async (productId, userId) => {
     return true;
 };
 
-const totolCount=async()=>{
+const totolCount = async () => {
     return Product.countDocuments();
 }
 

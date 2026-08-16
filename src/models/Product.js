@@ -28,7 +28,6 @@ const productSchema = new mongoose.Schema(
 
         description: {
             type: String,
-            required: true,
             trim: true,
         },
 
@@ -38,14 +37,7 @@ const productSchema = new mongoose.Schema(
             min: 0,
         },
 
-        discount: {
-            type: Number,
-            default: 0,
-            min: 0,
-            max: 100,
-        },
-
-        images: {
+        imageUrls: {
             type: [String],
             default: [],
         },
@@ -57,18 +49,7 @@ const productSchema = new mongoose.Schema(
             default: 0,
         },
 
-        specifications: {
-            type: Map,
-            of: String,
-            default: {},
-        },
 
-        averageRating: {
-            type: Number,
-            default: 0,
-            min: 0,
-            max: 5,
-        },
     },
     {
         timestamps: true,

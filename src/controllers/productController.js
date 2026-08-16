@@ -7,17 +7,23 @@ import {
     deleteProduct,
     totolCount,
 } from "../services/productService.js";
+import uploadFile from "../utils/fileUploader.js";
 
 const create = async (req, res) => {
+    const files = req.files;
+    const urls = await uploadFile(files)
     try {
+
         const product = await createProduct(
             req.body,
-            req.user.id
+            req.user.id,
+            urls
         );
 
         res.status(201).json({
             message: "Product created successfully",
             product,
+
         });
     } catch (error) {
         res.status(error.status || 500).json({
@@ -110,7 +116,7 @@ const remove = async (req, res) => {
 };
 
 const getTotalCount = async (req, res) => {
-    const count = await totolCount ();
+    const count = await totolCount();
     res.json(count);
 
 }
