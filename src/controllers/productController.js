@@ -6,6 +6,7 @@ import {
     getMyProducts,
     deleteProduct,
     totolCount,
+    getProductStats
 } from "../services/productService.js";
 import uploadFile from "../utils/fileUploader.js";
 
@@ -120,7 +121,21 @@ const getTotalCount = async (req, res) => {
     res.json(count);
 
 }
+const getStatsProducts = async (req, res) => {
+    try {
+        const stats = await getProductStats();
 
+        res.status(200).json({
+            message: "Product statistics fetched successfully",
+            stats
+        });
+
+    } catch (error) {
+        res.status(error.status || 500).json({
+            message: error.message || "Failed to get product statistics"
+        });
+    }
+};
 export {
     create,
     getAll,
@@ -128,5 +143,6 @@ export {
     getById,
     update,
     remove,
-    getTotalCount
+    getTotalCount,
+    getStatsProducts
 };

@@ -24,7 +24,6 @@ const uploadFile = async (files) => {
         });
         uploadedFiles.push(result.secure_url);
     }
-
     return uploadedFiles;
 };
 

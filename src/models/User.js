@@ -35,9 +35,8 @@ const userSchema = new mongoose.Schema(
             default: CUSTOMER_ROLE,
         },
 
-        profileImage: {
-            type: String,
-            default: null,
+        profileImageUrl: {
+            type: String
         },
 
         address: {

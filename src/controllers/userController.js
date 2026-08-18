@@ -20,7 +20,7 @@ const getProfile = async (req, res) => {
     }
 };
 
- const getByUserId = async (req, res) => {
+const getByUserId = async (req, res) => {
     try {
         const user = await getUserId(req.params.id);
 
@@ -39,16 +39,17 @@ const updateProfile = async (req, res) => {
     try {
         const user = await updateUserProfile(
             req.user.id,
-            req.body
+            req.body,
+            req.file
         );
 
         res.status(200).json({
             message: "Profile updated successfully",
-            user,
+            user
         });
     } catch (error) {
         res.status(error.status || 500).json({
-            message: error.message || "Failed to update profile",
+            message: error.message || "Failed to update profile"
         });
     }
 };
@@ -71,6 +72,6 @@ const deactivateUserAccount = async (req, res) => {
 export {
     getProfile,
     getByUserId,
-     updateProfile,
+    updateProfile,
     deactivateUserAccount,
 };

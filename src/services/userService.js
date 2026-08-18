@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import uploadFile from "../utils/fileUploader.js";
 
 const getUserById = async (userId) => {
     const user = await User.findById(userId).select("-password");
@@ -12,7 +13,7 @@ const getUserById = async (userId) => {
 
     return user;
 };
- const getUserId = async (userId) => {
+const getUserId = async (userId) => {
     const user = await User.findById(userId)
         .select("-password");
 
@@ -26,8 +27,8 @@ const getUserById = async (userId) => {
     return user;
 };
 
-const updateUserProfile = async (userId, data) => {
-    const { name, phone, profileImage, address } = data;
+const updateUserProfile = async (userId, data, file) => {
+    const { name, phone } = data;
 
     const user = await User.findById(userId);
 
@@ -38,16 +39,27 @@ const updateUserProfile = async (userId, data) => {
         };
     }
 
-    if (name !== undefined) user.name = name;
-    if (phone !== undefined) user.phone = phone;
-    if (profileImage !== undefined) user.profileImage = profileImage;
-    if (address !== undefined) user.address = address;
+    if (name !== undefined) {
+        user.name = name;
+    }
+
+    if (phone !== undefined) {
+        user.phone = phone;
+    }
+
+    if (data.address !== undefined) {
+        user.address = JSON.parse(data.address);
+    }
+
+    if (file) {
+        const uploadedImages = await uploadFile([file]);
+        user.profileImageUrl = uploadedImages[0];
+    }
 
     await user.save();
 
     return await User.findById(userId).select("-password");
 };
-
 const deactivateAccount = async (userId) => {
     const user = await User.findById(userId);
 

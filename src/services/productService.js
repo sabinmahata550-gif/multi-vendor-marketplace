@@ -71,7 +71,8 @@ const getProductById = async (productId) => {
     return product;
 };
 
-const updateProduct = async (productId, userId, data) => {
+const updateProduct = async (productId, userId, data, files) => {
+
     const product = await Product.findById(productId);
 
     if (!product) {
@@ -80,12 +81,15 @@ const updateProduct = async (productId, userId, data) => {
             message: "Product not found",
         };
     }
+
+    // Check product owner
     if (product.createdBy.toString() !== userId.toString()) {
         throw {
             status: 403,
             message: "You are not allowed to modify this product",
         };
     }
+
     const {
         name,
         brand,
@@ -93,26 +97,53 @@ const updateProduct = async (productId, userId, data) => {
         description,
         price,
         discount,
-        images,
-        stock,
-        specifications,
+        stock
     } = data;
 
-    if (name !== undefined) product.name = name;
-    if (brand !== undefined) product.brand = brand;
-    if (category !== undefined) product.category = category;
-    if (description !== undefined) product.description = description;
-    if (price !== undefined) product.price = price;
-    if (discount !== undefined) product.discount = discount;
-    if (images !== undefined) product.images = images;
-    if (stock !== undefined) product.stock = stock;
-    if (specifications !== undefined) {
-        product.specifications = specifications;
+    // Update text fields
+    if (name !== undefined) {
+        product.name = name;
+    }
+
+    if (brand !== undefined) {
+        product.brand = brand;
+    }
+
+    if (category !== undefined) {
+        product.category = category;
+    }
+
+    if (description !== undefined) {
+        product.description = description;
+    }
+
+    if (price !== undefined) {
+        product.price = price;
+    }
+
+    if (discount !== undefined) {
+        product.discount = discount;
+    }
+
+    if (stock !== undefined) {
+        product.stock = stock;
+    }
+
+    // Upload new images if provided
+    if (files && files.length > 0) {
+
+        const uploadedImages = await uploadFile(files);
+
+        product.images = uploadedImages;
     }
 
     await product.save();
 
     return product;
+};
+
+export default {
+    updateProduct
 };
 
 const deleteProduct = async (productId, userId) => {
@@ -139,7 +170,37 @@ const deleteProduct = async (productId, userId) => {
 const totolCount = async () => {
     return Product.countDocuments();
 }
+const getProductStats = async () => {
+    const stats = await Product.aggregate([
+        {
+            $group: {
+                _id: null,
 
+                totalProducts: {
+                    $sum: 1
+                },
+
+                averagePrice: {
+                    $avg: "$price"
+                },
+
+                minimumPrice: {
+                    $min: "$price"
+                },
+
+                maximumPrice: {
+                    $max: "$price"
+                },
+
+                totalStock: {
+                    $sum: "$stock"
+                }
+            }
+        }
+    ]);
+
+    return stats[0];
+};
 export {
     createProduct,
     getAllProducts,
@@ -147,5 +208,6 @@ export {
     getMyProducts,
     updateProduct,
     deleteProduct,
-    totolCount
+    totolCount,
+    getProductStats
 };

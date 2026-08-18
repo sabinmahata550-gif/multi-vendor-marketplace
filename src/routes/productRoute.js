@@ -8,6 +8,7 @@ import {
     update,
     remove,
     getTotalCount,
+    getStatsProducts,
 } from "../controllers/productController.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 import roleMiddleware from "../middlewares/roleMiddleware.js";
@@ -25,6 +26,12 @@ router.get(
     getMy
 );
 
+router.get(
+    "/stats",
+    authMiddleware,
+    roleMiddleware("ADMIN"),
+    getStatsProducts
+);
 router.get("/count", getTotalCount);
 router.get("/:id", getById);
 
@@ -37,6 +44,7 @@ router.post(
     validate(productSchema),
     create
 );
+
 
 router.patch(
     "/:id",
