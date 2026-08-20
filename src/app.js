@@ -5,6 +5,7 @@ import userRoutes from "./routes/userRoute.js"
 import categoryRoutes from "./routes/categoryrRoute.js"
 import brandRoutes from "./routes/brandRoute.js"
 import productRoutes from "./routes/productRoute.js"
+import cartRoutes from "./routes/cartRoute.js"
 const upload = multer({ storage:multer.memoryStorage()})
 
 
@@ -15,8 +16,9 @@ app.use("/api/auth", authRouter)
 app.use("/api/users", userRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/brands", brandRoutes);
-app.use("/api/products", upload.array('images', 3),
-    productRoutes);
+app.use("/api/products", upload.array('images', 3),productRoutes);
+
+app.use("/api/cart", cartRoutes);
 app.get("/", (req, res) => {
     res.send("Marketplace API is running");
 });
