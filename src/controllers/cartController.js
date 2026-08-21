@@ -1,4 +1,4 @@
-import { addToCart,getMyCart } from "../services/cartService.js";
+import { addToCart, getMyCart,updateCartItem ,removeCartItemService} from "../services/cartService.js";
 
 const createToMyCart = async (req, res) => {
     try {
@@ -48,7 +48,55 @@ const fetchMyCart = async (req, res) => {
 };
 
 
+const updateCartitem = async (req, res) => {
+    try {
+        const { productId, quantity } = req.body;
+
+        const cart = await updateCartItem(
+            req.user.id,
+            productId,
+            quantity
+        );
+
+        res.status(200).json({
+            message: "Cart item updated successfully",
+            cart
+        });
+
+    } catch (error) {
+        res.status(error.status || 500).json({
+            message: error.message || "Failed to update cart"
+        });
+    }
+};
+
+
+const removeCartItem = async (req, res) => {
+    try {
+
+        const { productId } = req.body;
+
+        const cart = await removeCartItemService(
+            req.user.id,
+            productId
+        );
+
+        res.status(200).json({
+            message: "Product removed from cart successfully",
+            cart
+        });
+
+    } catch (error) {
+
+        res.status(error.status || 500).json({
+            message: error.message || "Failed to remove product from cart"
+        });
+
+    }
+};
 export {
-  createToMyCart,
-  fetchMyCart
+    createToMyCart,
+    fetchMyCart,
+    updateCartitem,
+   removeCartItem
 };

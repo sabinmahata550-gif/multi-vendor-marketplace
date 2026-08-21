@@ -1,6 +1,6 @@
 import express from "express";
 import authMiddleware from "../middlewares/authMiddleware.js";
-import { createToMyCart, fetchMyCart } from "../controllers/cartController.js";
+import { createToMyCart, fetchMyCart, removeCartItem,updateCartitem } from "../controllers/cartController.js";
 
 const router = express.Router();
 
@@ -14,6 +14,18 @@ router.get(
     "/",
     authMiddleware,
     fetchMyCart
+);
+
+router.patch(
+    "/",
+    authMiddleware,
+    updateCartitem
+);
+
+router.delete(
+    "/item",
+    authMiddleware,
+    removeCartItem
 );
 
 export default router;
