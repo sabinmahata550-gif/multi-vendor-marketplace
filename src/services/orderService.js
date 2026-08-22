@@ -1,11 +1,17 @@
 import Order from "../models/Order.js";
 import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
+import {
+    order_staus_CANCELLED,
+    order_staus_CONFIRMED,
+    order_staus_DELIVERED,
+    order_staus_PENDING,
+    order_staus_SHIPPED
+} from "../constants/orderStatus.js";
 
 
- const createOrder = async (userId, shippingAddress) => {
+const createOrder = async (userId, shippingAddress) => {
 
-    // 1. Find user's cart
     const cart = await Cart.findOne({
         user: userId
     }).populate("items.product");
@@ -18,7 +24,6 @@ import Product from "../models/Product.js";
     }
 
 
-    // 2. Check stock and prepare order items
     const orderItems = [];
     let totalAmount = 0;
 
@@ -26,7 +31,6 @@ import Product from "../models/Product.js";
 
         const product = item.product;
 
-        // Check product still exists
         if (!product) {
             throw {
                 status: 404,
@@ -34,7 +38,6 @@ import Product from "../models/Product.js";
             };
         }
 
-        // Check stock
         if (product.stock < item.quantity) {
             throw {
                 status: 400,
@@ -42,7 +45,6 @@ import Product from "../models/Product.js";
             };
         }
 
-        // Calculate item total
         const itemTotal = product.price * item.quantity;
 
         totalAmount += itemTotal;
@@ -55,7 +57,6 @@ import Product from "../models/Product.js";
     }
 
 
-    // 3. Create Order
     const order = await Order.create({
         user: userId,
         items: orderItems,
@@ -64,7 +65,6 @@ import Product from "../models/Product.js";
     });
 
 
-    // 4. Reduce product stock
     for (const item of cart.items) {
 
         await Product.findByIdAndUpdate(
@@ -78,17 +78,110 @@ import Product from "../models/Product.js";
     }
 
 
-    // 5. Clear Cart
     cart.items = [];
     await cart.save();
 
 
-    // 6. Return Order
     return await Order.findById(order._id)
         .populate("user", "name email")
         .populate("items.product", "name price images");
 };
 
+const getMyOrdersService = async (userId) => {
+
+    const orders = await Order.find({
+        user: userId
+    })
+        .populate("items.product", "name price images")
+        .sort({ createdAt: -1 });
+
+    return orders;
+};
+
+const getOrderById = async (orderId, userId) => {
+
+    const order = await Order.findOne({
+        _id: orderId,
+        user: userId
+    })
+        .populate("user", "name email")
+        .populate("items.product", "name price images");
+
+    if (!order) {
+        throw {
+            status: 404,
+            message: "Order not found"
+        };
+    }
+
+    return order;
+};
+
+const updateOrderStatus = async (orderId, status) => {
+
+    const order = await Order.findById(orderId);
+    if (!order) {
+        throw {
+            status: 404,
+            message: "Order not found"
+        };
+    }
+
+    const allowedStatus = [
+        order_staus_PENDING,
+        order_staus_CONFIRMED,
+        order_staus_SHIPPED,
+        order_staus_DELIVERED,
+        order_staus_CANCELLED
+    ];
+
+    if (!allowedStatus.includes(status)) {
+        throw {
+            status: 400,
+            message: "Invalid order status"
+        };
+    }
+
+    order.status = status;
+
+    await order.save();
+
+    return await Order.findById(orderId)
+        .populate("user", "name email")
+        .populate("items.product", "name price images");
+};
+
+const cancelOrder = async (orderId, userId) => {
+
+    const order = await Order.findOne({
+        _id: orderId,
+        user: userId
+    });
+
+    if (!order) {
+        throw {
+            status: 404,
+            message: "Order not found"
+        };
+    }
+
+    if (order.status !== order_staus_PENDING) {
+        throw {
+            status: 400,
+            message: "Only pending orders can be cancelled"
+        };
+    }
+
+    order.status = order_staus_CANCELLED;
+
+    await order.save();
+
+    return order;
+};
 export {
-    createOrder
+    createOrder,
+    getMyOrdersService,
+    getOrderById,
+    updateOrderStatus,
+    cancelOrder
 }
